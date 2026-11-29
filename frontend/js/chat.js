@@ -448,7 +448,7 @@ function formatList(data) {
 }
 
 function formatReply(data) {
-  if (Array.isArray(data.centers)) return formatNearby(data);
+  if (data && Array.isArray(data.centers)) return formatNearby(data);
 
   if (data.result === "not_carried") {
     const ref = data.referral ? formatReferral(data.referral) : "";
@@ -1011,7 +1011,6 @@ document.querySelectorAll("[data-close-sidebar]").forEach(btn => {
 input.addEventListener("focus", () => setTimeout(scrollDown, 300));
 
 applyLanguage();
-renderAll();
 if (statusText) statusText.textContent = t("connecting");
 
 fetch(`${API_BASE}/`)
@@ -1299,7 +1298,7 @@ formatReply = function (data) {
       FOLLOW.test(clean) &&
       !OTHER.test(clean);
 
-    if (isFollowUp) {
+    if (false && isFollowUp) {
       var where = WHERE.test(clean);
       var question = where ? "asa naa ang " + item : "naa ba ang " + item;
       return _send(question, Object.assign({}, opts || {}, { nearby: where }));
@@ -1345,3 +1344,105 @@ formatReply = function (data) {
   };
 })();
 // Tan-aw: end info reply
+
+// Tan-aw: symptom reply. Product cards with readable status and a safety line.
+(function () {
+  var _fmtSymptom = formatReply;
+  formatReply = function (data) {
+    if (data && data.result === "symptom") {
+      var label = function (s) {
+        var map = { in_stock: "Available", low_stock: "Low Stock", out_of_stock: "Out of Stock" };
+        if (currentLang === "ceb") {
+          map = { in_stock: "Naa pa", low_stock: "Gamay na lang", out_of_stock: "Wala na" };
+        }
+        return map[s] || (currentLang === "ceb" ? "Walay rekord" : "No record");
+      };
+      var cls = function (s) {
+        return s === "in_stock" ? "ok" : (s === "low_stock" ? "low" : (s === "out_of_stock" ? "out" : "none"));
+      };
+      var cards = data.items.map(function (i) {
+        var pill = '<span class="pill ' + cls(i.status) + '">' + esc(label(i.status)) + "</span>";
+        return '<div class="sym-item"><div class="sym-head"><span class="sym-name">' + esc(i.name) + "</span>" + pill + "</div>" +
+          '<div class="sym-desc">' + esc(i.description) + "</div></div>";
+      }).join("");
+      return '<div class="sym-wrap"><div class="sym-intro">' + esc(data.intro) + "</div>" + cards +
+        '<div class="sym-safety">' + esc(data.safety) + "</div></div>";
+    }
+    return _fmtSymptom(data);
+  };
+})();
+// Tan-aw: end symptom reply
+
+// Tan-aw: restore v3. Saves questions only. On load, each question is shown and answered from the server.
+(function () {
+  var KEY = "tanaw_history";
+
+  saveMessages = function () {
+    var out = [];
+    messages.forEach(function (m) {
+      if (m && m.who === "user" && typeof m.text === "string") {
+        out.push({ text: m.text, time: m.time || "" });
+      }
+    });
+    try { localStorage.setItem(KEY, JSON.stringify(out.slice(-MAX_MESSAGES))); } catch (e) {}
+  };
+
+  function readSaved() {
+    try {
+      var list = JSON.parse(localStorage.getItem(KEY)) || [];
+      return list.filter(function (q) { return q && typeof q.text === "string" && q.text.trim(); });
+    } catch (e) { return []; }
+  }
+
+  renderAll = async function () {
+    chat.innerHTML = "";
+    renderWelcome();
+    messages = [];
+    var saved = readSaved();
+    if (!saved.length) { scrollDown(); return; }
+    chat.classList.add("has-history");
+
+    var rows = [];
+    saved.forEach(function (q) {
+      var userEntry = { who: "user", text: q.text, time: q.time || nowLabel() };
+      messages.push(userEntry);
+      chat.appendChild(userRow(userEntry));
+      var row = botRow(TYPING_HTML, nowLabel());
+      chat.appendChild(row);
+      rows.push({ text: q.text, row: row });
+    });
+    scrollDown();
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var bubble = r.row.querySelector(".bubble");
+      try {
+        var data = await sendMessage(r.text, 1, null);
+        bubble.innerHTML = formatReply(data);
+      } catch (err) {
+        bubble.textContent = t("serverError");
+      }
+    }
+    scrollDown();
+  };
+})();
+// Tan-aw: end restore v3
+
+// Tan-aw: safe reply render. A saved entry with no data shows a short message instead of breaking the chat.
+(function () {
+  var _safeFormat = formatReply;
+  formatReply = function (data) {
+    if (!data || typeof data !== "object") {
+      return esc(currentLang === "ceb" ? "Wala na nga reply niini. Pangutana usab." : "This reply is no longer available. Please ask again.");
+    }
+    try {
+      return _safeFormat(data);
+    } catch (e) {
+      return esc(currentLang === "ceb" ? "Wala na nga reply niini. Pangutana usab." : "This reply is no longer available. Please ask again.");
+    }
+  };
+})();
+// Tan-aw: end safe reply render
+
+// Tan-aw: boot. Runs after all overrides so the restore path is used.
+renderAll();

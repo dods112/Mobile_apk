@@ -48,12 +48,29 @@ def _item_words():
     return {w for w in words if len(w) >= 3}
 
 
+SYMPTOM_WORDS = re.compile(
+    r"\b(kalibanga|kalibang|diareah|diarea|diarrhea|diarrhoea|labad|masakit|sakit|ulo|tiyan|lawas|ubo|sipon|hilanat|init|lagnat|fever|cough|headache|"
+    r"pain|dugo|luya|hilak|hapdos|mainit|kulang|pagkalibang|libang|hangno|hinga|presyon|asukal|"
+    r"diabetes|impeksyon|bakuna|bitamina)\b",
+    re.IGNORECASE,
+)
+
+GREETING = re.compile(r"^\s*(hi|hello|hey|hi there|hello there|kumusta|musta|maayong (adlaw|buntag|hapon|gabii)|good (morning|afternoon|evening|day)|salamat|thank you|thanks)\b", re.IGNORECASE)
+GREET_REPLY = {
+    "en": "Hi! I can help you check medicine and vaccine availability, health center hours, and services. What do you need?",
+    "ceb": "Maayong adlaw! Makatabang ko sa availability sa tambal ug bakuna, oras sa health center, ug serbisyo. Unsa ang imong kinahanglan?",
+}
+
 def check(message, lang="en"):
     """Returns None to let the message through, a refusal, or an identity reply prefixed with __identity__."""
     text = (message or "").strip()
     ceb = lang == "ceb"
+    if GREETING.search(text):
+        return "__identity__" + GREET_REPLY["ceb" if ceb else "en"]
     if IDENTITY.search(text):
         return "__identity__" + IDENTITY_REPLY["ceb" if ceb else "en"]
+    if SYMPTOM_WORDS.search(text):
+        return None
     if MEDICAL.search(text):
         return REFUSE_MEDICAL["ceb" if ceb else "en"]
     if ON_TOPIC.search(text):

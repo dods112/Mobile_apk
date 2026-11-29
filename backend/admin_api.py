@@ -173,3 +173,36 @@ def remove_staff(user_id: int, x_auth_token: str | None = Header(None)):
     conn.commit()
     conn.close()
     return {"ok": True}
+
+# Tan-aw: admin dashboard summary (read only)
+@router.get("/dashboard")
+def admin_dashboard():
+    conn = get_connection()
+    roles = {r["role"]: r["n"] for r in conn.execute(
+        "SELECT role, COUNT(*) AS n FROM users GROUP BY role").fetchall()}
+    centers = [dict(r) for r in conn.execute(
+        """SELECT h.id, h.name,
+                  (SELECT COUNT(*) FROM users u WHERE u.center_id = h.id AND u.role = 'staff') AS staff,
+                  (SELECT COUNT(*) FROM items i WHERE i.health_center_id = h.id AND i.is_active = 1) AS items
+           FROM health_centers h ORDER BY h.name""").fetchall()]
+    medicines = [dict(r) for r in conn.execute(
+        """SELECT i.name, i.category, h.name AS center, s.status, s.last_confirmed_at
+           FROM items i
+           JOIN health_centers h ON h.id = i.health_center_id
+           LEFT JOIN stock_status s ON s.id = (
+               SELECT id FROM stock_status WHERE item_id = i.id
+               ORDER BY status_changed_at DESC, id DESC LIMIT 1)
+           WHERE i.is_active = 1
+           ORDER BY i.name, h.name""").fetchall()]
+    conn.close()
+    return {
+        "totals": {
+            "users": sum(roles.values()),
+            "residents": roles.get("resident", 0),
+            "staff": roles.get("staff", 0),
+            "admins": roles.get("admin", 0),
+            "centers": len(centers),
+        },
+        "centers": centers,
+        "medicines": medicines,
+    }

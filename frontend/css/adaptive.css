@@ -529,3 +529,12 @@ body.page-body[data-active="medicines"] { background: #E7F7F3; }
 .info-name { font-size: 0.98rem; font-weight: 700; color: #08796D; }
 .info-desc { font-size: 0.92rem; color: #253442; line-height: 1.5; }
 .info-note { font-size: 0.8rem; color: #778394; }
+
+/* Tan-aw: symptom card polish */
+.sym-wrap { display: flex; flex-direction: column; gap: 10px; }
+.sym-intro { font-size: 0.92rem; font-weight: 700; color: #08796D; }
+.sym-item { background: #F3FBF8; border: 1px solid #DCECE8; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.sym-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sym-name { font-size: 0.92rem; font-weight: 700; color: #253442; }
+.sym-desc { font-size: 0.84rem; color: #4A5968; line-height: 1.45; }
+.sym-safety { font-size: 0.8rem; color: #778394; line-height: 1.45; border-top: 1px solid #DCECE8; padding-top: 8px; }

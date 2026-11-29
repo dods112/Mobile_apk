@@ -34,8 +34,14 @@ input,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(-
 .empty{color:var(--muted);text-align:center;padding:18px;border:1px dashed #BFE6DB;border-radius:14px}
 .hint{font-size:.78rem;color:var(--muted);margin-top:6px}
 @media (max-width:600px){.grid{grid-template-columns:1fr}}
-</style>
-  <link rel="stylesheet" href="css/adaptive.css?v=130">
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:6px}
+.dash-stat{border:1px solid var(--line);border-radius:14px;padding:12px;background:#F8FCFB;display:flex;flex-direction:column}
+.dash-stat b{font-size:1.4rem;color:var(--primary)}
+.dash-stat span{font-size:.8rem;color:var(--muted)}
+.dash-h{font-size:.92rem;margin:14px 0 6px;color:var(--text)}
+.dash-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.dash-pill{font-size:.78rem;font-weight:700;white-space:nowrap}</style>
+  <link rel="stylesheet" href="css/adaptive.css?v=133">
   <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
@@ -44,6 +50,7 @@ input,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(-
   <div class="top-actions"></div>
 </header>
 <main class="wrap">
+  <section class="panel" id="dash"></section>
   <div id="admin-msg" class="admin-msg" hidden></div>
 
   <section class="panel">
@@ -69,5 +76,6 @@ input,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(-
 <script src="js/api.js?v=113"></script>
 <script src="js/auth.js?v=113" data-guard="admin"></script>
 <script src="js/admin.js?v=113"></script>
+<script src="js/admin-dashboard.js?v=140"></script>
 </body>
 </html>
