@@ -104,7 +104,50 @@ label{display:block;font-size:.8rem;font-weight:600;margin:0 0 4px}
 }
 @media (max-width:600px){.grid{grid-template-columns:1fr}}
 </style>
-</head>
+<style>
+/* Tan-aw: admin color. Same palette, more color. */
+body{background:linear-gradient(180deg,#E3F5F0 0%,#F0F8F6 260px)}
+.side{background:linear-gradient(180deg,#08796D 0%,#0B9485 100%);border-right:none}
+.brand{border-bottom:1px solid rgba(255,255,255,.18)}
+.brand b{color:#fff}
+.who{border-top:1px solid rgba(255,255,255,.18)}
+.who b{color:#fff}
+.who span{color:#D6F2EC}
+.nav button{color:#E6F7F3}
+.nav button:hover{background:rgba(255,255,255,.12)}
+.nav button.on{background:#fff;color:#08796D}
+.nav .ic{color:#BDEBE2}
+.nav button.on .ic{color:#0B9485}
+.top{background:linear-gradient(90deg,#FFFFFF 0%,#E3F5F0 100%);border-bottom:1px solid #DCECE8}
+.top h1{color:#08796D}
+.stat{position:relative;overflow:hidden;background:#fff;border-top:4px solid #0B9485}
+.stat:nth-child(1){border-top-color:#08796D}
+.stat:nth-child(2){border-top-color:#0B9485}
+.stat:nth-child(3){border-top-color:#2BB5A4}
+.stat:nth-child(4){border-top-color:#5CC9BA}
+.stat:nth-child(5){border-top-color:#08796D}
+.stat:nth-child(6){border-top-color:#0B9485}
+.stat:nth-child(7){border-top-color:#2BB5A4}
+.stat:nth-child(8){border-top-color:#B42318}
+.stat b{color:#08796D}
+.stat:nth-child(8) b{color:#B42318}
+.panel{border-top:4px solid #0B9485}
+.panel h2{color:#08796D}
+.ccard{background:linear-gradient(160deg,#FFFFFF 0%,#F0F8F6 100%);border-left:4px solid #0B9485}
+.ccard:nth-child(even){border-left-color:#08796D}
+.cstats{background:#E3F5F0}
+.cstats b{color:#08796D}
+.pill.ok{background:#0B9485;color:#fff}
+.pill.low{background:#FFEDD5;color:#9A3412}
+.pill.out{background:#FEE2E2;color:#991B1B}
+th{background:#E3F5F0;color:#08796D}
+.mini{background:#F0F8F6}
+.mini:hover{background:#08796D;color:#fff}
+.btn{background:linear-gradient(90deg,#08796D,#0B9485)}
+.iconbtn{background:#E3F5F0;border-color:#BFE6DB;color:#08796D}
+.badge{background:#B42318}
+.empty{background:#F0F8F6;border-color:#8FD3C5;color:#08796D}
+</style></head>
 <body>
 <div class="app" id="app">
   <aside class="side" id="side">
