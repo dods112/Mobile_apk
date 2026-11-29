@@ -3,79 +3,212 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0D6E63">
+<meta name="theme-color" content="#08796D">
 <title>Admin - Capsule AI</title>
+<link rel="stylesheet" href="css/adaptive.css?v=133">
+<link rel="icon" type="image/png" href="img/logo.png">
 <style>
-:root{--primary:#0D6E63;--line:#DDEBE8;--text:#183B3A;--muted:#647A78;--bg:#EFF8F6}
+:root{--primary:#08796D;--secondary:#0B9485;--bg:#F0F8F6;--surface:#FFFFFF;--text:#253442;--muted:#778394;--line:#DCECE8;--danger:#B42318}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.top h1{font-size:1.05rem;color:var(--primary);margin:0}
-.top-actions{display:flex;gap:8px;align-items:center}
-.text-btn{min-height:40px;padding:0 14px;border:none;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-weight:600;cursor:pointer}
-.wrap{max-width:760px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:14px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
-.panel h2{font-size:1rem;margin:0 0 10px;color:var(--primary)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:block;font-size:.8rem;font-weight:600;margin:0 0 4px}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+.app{display:flex;min-height:100vh}
+.side{position:fixed;top:0;bottom:0;left:0;width:236px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:30;transition:width .2s,transform .2s}
+.app.collapsed .side{width:72px}
+.app.collapsed .lbl,.app.collapsed .brand b,.app.collapsed .who{display:none}
+.app.collapsed .nav button{justify-content:center;padding:0}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 16px;border-bottom:1px solid var(--line)}
+.brand img{width:36px;height:36px;border-radius:10px}
+.brand b{color:var(--primary);font-size:1rem;white-space:nowrap}
+.nav{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1;overflow-y:auto}
+.nav button{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border:none;border-radius:12px;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer;white-space:nowrap}
+.nav button:hover{background:#F0F8F6}
+.nav button.on{background:#E3F5F0;color:var(--primary);font-weight:700}
+.nav .ic{width:18px;text-align:center;flex-shrink:0;color:var(--secondary);font-size:1.2rem;line-height:1}
+.who{border-top:1px solid var(--line);padding:12px 16px;font-size:.84rem}
+.who b{display:block}
+.who span{color:var(--muted)}
+.main{flex:1;margin-left:236px;min-width:0;transition:margin-left .2s;display:flex;flex-direction:column}
+.app.collapsed .main{margin-left:72px}
+.scrim{display:none}
+.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;flex-wrap:wrap}
+.tleft,.tright{display:flex;align-items:center;gap:10px;min-width:0}
+.top h1{font-size:1.1rem;margin:0;color:var(--text)}
+.top p{margin:2px 0 0}
+.iconbtn{position:relative;min-width:40px;height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.iconbtn.menu-btn{display:none}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;font-size:.7rem;border-radius:999px;padding:1px 6px}
+.content{padding:20px;max-width:1200px;width:100%}
+.sec{display:none}
+.sec.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(8,121,109,.06)}
+.stat b{display:block;font-size:1.5rem;color:var(--primary)}
+.stat span{font-size:.82rem;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(8,121,109,.06)}
+.panel h2{font-size:1rem;margin:0 0 12px;color:var(--primary)}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ccard{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.ccard h3{margin:4px 0 0;font-size:.98rem}
+.ctop{display:flex;justify-content:space-between;align-items:center}
+.cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#F8FCFB;border-radius:12px;padding:8px;margin:6px 0}
+.cstats b{display:block;color:var(--primary)}
+.cstats span{font-size:.75rem;color:var(--muted)}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:2 1 220px}
+.toolbar select{flex:1 1 160px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:720px;font-size:.9rem}
+th{text-align:left;font-size:.78rem;color:var(--muted);background:#F8FCFB;padding:10px 12px;font-weight:600}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:.76rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:#DCFCE7;color:#166534}
+.pill.low{background:#FFEDD5;color:#9A3412}
+.pill.out{background:#FEE2E2;color:#991B1B}
+.pill.none{background:#EEF2F5;color:#475569}
 input,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#F8FCFB;color:var(--text)}
+label{display:block;font-size:.8rem;font-weight:600;margin:0 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .full{grid-column:1/-1}
 .btn{min-height:44px;padding:0 18px;border:none;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.mini{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--primary);background:#fff;color:var(--primary);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.mini.danger{border-color:var(--danger);color:var(--danger)}
 .card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#fff}
 .card h3{margin:0;font-size:.98rem}
 .tag{font-size:.76rem;color:var(--muted);margin-top:2px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.mini{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--primary);background:#fff;color:var(--primary);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
-.mini.danger{border-color:#B42318;color:#B42318}
-.admin-msg{padding:10px 12px;border-radius:12px;font-size:.88rem}
+.admin-msg{padding:10px 12px;border-radius:12px;font-size:.88rem;margin-bottom:14px}
 .admin-msg[hidden]{display:none}
 .admin-msg.ok{background:#DCFCE7;color:#166534}
 .admin-msg.err{background:#FEE2E2;color:#991B1B}
 .empty{color:var(--muted);text-align:center;padding:18px;border:1px dashed #BFE6DB;border-radius:14px}
 .hint{font-size:.78rem;color:var(--muted);margin-top:6px}
+.muted{color:var(--muted)}
+.small{font-size:.8rem}
+.scrim{display:none}
+@media (max-width:860px){
+  .side{width:236px;transform:translateX(-100%)}
+  .app.drawer-open .side{transform:none;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+  .app.drawer-open .scrim{display:block;position:fixed;inset:0;background:rgba(37,52,66,.35);z-index:25}
+  .main,.app.collapsed .main{margin-left:0}
+  .app.collapsed .side{width:236px}
+  .app.collapsed .lbl,.app.collapsed .brand b,.app.collapsed .who{display:initial}
+  .app.collapsed .nav button{justify-content:flex-start;padding:0 12px}
+  .iconbtn.menu-btn{display:inline-flex}
+  .iconbtn.desk{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
 @media (max-width:600px){.grid{grid-template-columns:1fr}}
-.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:6px}
-.dash-stat{border:1px solid var(--line);border-radius:14px;padding:12px;background:#F8FCFB;display:flex;flex-direction:column}
-.dash-stat b{font-size:1.4rem;color:var(--primary)}
-.dash-stat span{font-size:.8rem;color:var(--muted)}
-.dash-h{font-size:.92rem;margin:14px 0 6px;color:var(--text)}
-.dash-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
-.dash-pill{font-size:.78rem;font-weight:700;white-space:nowrap}</style>
-  <link rel="stylesheet" href="css/adaptive.css?v=133">
-  <link rel="icon" type="image/png" href="img/logo.png">
+</style>
 </head>
 <body>
-<header class="top">
-  <h1>Capsule AI · Admin</h1>
-  <div class="top-actions"></div>
-</header>
-<main class="wrap">
-  <section class="panel" id="dash"></section>
-  <div id="admin-msg" class="admin-msg" hidden></div>
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="brand"><img src="img/logo.png" alt=""><b>Capsule AI</b></div>
+    <nav class="nav">
+      <button type="button" data-page="dashboard"><span class="ic">&#8226;</span><span class="lbl">Dashboard</span></button>
+      <button type="button" data-page="medicines"><span class="ic">&#8226;</span><span class="lbl">Medicines</span></button>
+      <button type="button" data-page="vaccines"><span class="ic">&#8226;</span><span class="lbl">Vaccines</span></button>
+      <button type="button" data-page="centers"><span class="ic">&#8226;</span><span class="lbl">Health Centers</span></button>
+      <button type="button" data-page="users"><span class="ic">&#8226;</span><span class="lbl">Users</span></button>
+      <button type="button" data-page="staff"><span class="ic">&#8226;</span><span class="lbl">Staff</span></button>
+      <button type="button" data-page="reports"><span class="ic">&#8226;</span><span class="lbl">Reports</span></button>
+      <button type="button" data-page="logs"><span class="ic">&#8226;</span><span class="lbl">Activity Logs</span></button>
+      <button type="button" data-page="settings"><span class="ic">&#8226;</span><span class="lbl">Settings</span></button>
+    </nav>
+    <div class="who"><b id="who-name">Admin</b><span>Administrator</span></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
 
-  <section class="panel">
-    <h2>Add a staff account</h2>
-    <form id="create-form" class="grid">
-      <div><label for="new-name">Full name</label><input id="new-name" required></div>
-      <div><label for="new-user">Username</label><input id="new-user" required minlength="3" maxlength="30"></div>
-      <div><label for="new-pass">Password</label><input id="new-pass" type="password" minlength="6" required></div>
-      <div><label for="new-center">Health center</label><select id="new-center" required></select></div>
-      <div class="full">
-        <button class="btn" type="submit">Create staff account</button>
-        <p class="hint">Usernames: letters, numbers, dots, dashes, or underscores. The staff member signs in on the sign-in page and sees only their center.</p>
+  <div class="main">
+    <header class="top">
+      <div class="tleft">
+        <button type="button" class="iconbtn menu-btn" id="menu-btn" aria-label="Open menu">&#9776;</button>
+        <button type="button" class="iconbtn desk" id="collapse-btn" aria-label="Collapse sidebar">&#171;</button>
+        <div><h1 id="page-title">Dashboard</h1><p class="muted small">Manage health information and inventory</p></div>
       </div>
-    </form>
-  </section>
+      <div class="tright">
+        <button type="button" class="iconbtn" id="bell" aria-label="Items needing attention">Alerts<span class="badge" id="bell-count" hidden>0</span></button>
+        <div class="top-actions"></div>
+      </div>
+    </header>
 
-  <section class="panel">
-    <h2>Staff accounts</h2>
-    <div id="staff-list"></div>
-  </section>
-</main>
+    <main class="content">
+      <div id="admin-msg" class="admin-msg" hidden></div>
+
+      <section class="sec on" data-sec="dashboard">
+        <div class="stats" id="overview"></div>
+        <div class="grid2">
+          <section class="panel"><h2>Health centers</h2><div class="ccards center-cards"></div></section>
+          <section class="panel"><h2>Needs attention</h2><div id="attention"></div></section>
+        </div>
+      </section>
+
+      <section class="sec" data-sec="inv">
+        <section class="panel">
+          <div class="toolbar">
+            <input id="inv-q" type="search" placeholder="Search by name or center">
+            <select id="inv-status">
+              <option value="all">All statuses</option>
+              <option value="in_stock">In stock here</option>
+              <option value="low_stock">Low stock, call first</option>
+              <option value="out_of_stock">Out of stock here</option>
+              <option value="unknown">Status unknown</option>
+            </select>
+            <select id="inv-center"></select>
+            <select id="inv-sort">
+              <option value="name">Sort: name</option>
+              <option value="status">Sort: status</option>
+              <option value="updated">Sort: last updated</option>
+            </select>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Category</th><th>Health center</th><th>Status</th><th>Last updated</th><th></th></tr></thead>
+              <tbody id="inv-body"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span class="muted small" id="inv-count"></span>
+            <div><button type="button" class="mini" id="inv-prev">Prev</button> <span class="small" id="inv-page"></span> <button type="button" class="mini" id="inv-next">Next</button></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="sec" data-sec="centers">
+        <section class="panel"><h2>Health centers</h2><div class="ccards center-cards"></div></section>
+      </section>
+
+      <section class="sec" data-sec="staff">
+        <section class="panel">
+          <h2>Add a staff account</h2>
+          <form id="create-form" class="grid">
+            <div><label for="new-name">Full name</label><input id="new-name" required></div>
+            <div><label for="new-user">Username</label><input id="new-user" required minlength="3" maxlength="30"></div>
+            <div><label for="new-pass">Password</label><input id="new-pass" type="password" minlength="6" required></div>
+            <div><label for="new-center">Health center</label><select id="new-center" required></select></div>
+            <div class="full">
+              <button class="btn" type="submit">Create staff account</button>
+              <p class="hint">Usernames: letters, numbers, dots, dashes, or underscores. The staff member signs in on the sign-in page and sees only their center.</p>
+            </div>
+          </form>
+        </section>
+        <section class="panel"><h2>Staff accounts</h2><div id="staff-list"></div></section>
+      </section>
+
+      <section class="sec" data-sec="soon">
+        <section class="panel"><h2 id="soon-title">Coming soon</h2><p class="muted">This section will be added in a later step.</p></section>
+      </section>
+    </main>
+  </div>
+</div>
 
 <script src="js/api.js?v=113"></script>
 <script src="js/auth.js?v=113" data-guard="admin"></script>
-<script src="js/admin.js?v=113"></script>
-<script src="js/admin-dashboard.js?v=140"></script>
+<script src="js/admin.js?v=141"></script>
 </body>
 </html>
