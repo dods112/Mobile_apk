@@ -85,7 +85,11 @@
     var p = {};
     try { p = JSON.parse(m.message); } catch (e) { p = {}; }
     if (p && p.data) return { who: "bot", data: p.data, error: !!p.error, time: t };
-    return { who: "bot", data: { result: "text", message: m.message }, time: t };
+    var raw = String(m.message || "");
+    if (raw.charAt(0) === "{" || raw.indexOf('"result"') !== -1) {
+      return { who: "bot", data: { result: "text", message: "Health center answer" }, time: t };
+    }
+    return { who: "bot", data: { result: "text", message: raw }, time: t };
   }
 
   async function openConv(id) {
