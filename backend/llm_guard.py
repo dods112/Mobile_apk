@@ -61,12 +61,19 @@ GREET_REPLY = {
     "ceb": "Maayong adlaw! Makatabang ko sa availability sa tambal ug bakuna, oras sa health center, ug serbisyo. Unsa ang imong kinahanglan?",
 }
 
+YES_RE = re.compile(r"^\s*(yes|yeah|yep|oo|sige|ok|okay|sure)\b", re.IGNORECASE)
+TOPICS_REPLY = {
+    "en": "Sure. You can ask me about medicine availability, what a medicine is for, symptoms, health center hours, services, or the nearest center. Which one?",
+    "ceb": "Sige. Makapangutana ka bahin sa availability sa tambal, unsa ang gamit sa tambal, sintomas, oras sa health center, serbisyo, o pinakaduol nga center. Asa nimo gusto magsugod?",
+}
 def check(message, lang="en"):
     """Returns None to let the message through, a refusal, or an identity reply prefixed with __identity__."""
     text = (message or "").strip()
     ceb = lang == "ceb"
     if GREETING.search(text):
         return "__identity__" + GREET_REPLY["ceb" if ceb else "en"]
+    if YES_RE.search(text) and len(text.split()) <= 3:
+        return "__identity__" + TOPICS_REPLY["ceb" if ceb else "en"]
     if IDENTITY.search(text):
         return "__identity__" + IDENTITY_REPLY["ceb" if ceb else "en"]
     if SYMPTOM_WORDS.search(text):
