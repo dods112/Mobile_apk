@@ -320,3 +320,19 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+// Tan-aw: clean preview. Shows the question, and a short plain line instead of raw reply data.
+(function () {
+  function clean(text) {
+    var s = String(text == null ? "" : text).trim();
+    if (s.charAt(0) === "{" || s.indexOf('"result"') !== -1) return "Health center answer";
+    return s.length > 90 ? s.slice(0, 90) + "..." : s;
+  }
+  if (typeof window.previewText === "function") {
+    var _p = window.previewText;
+    window.previewText = function (c) { return clean(_p(c)); };
+  }
+  document.querySelectorAll(".conv-preview").forEach(function (el) {
+    el.textContent = clean(el.textContent);
+  });
+})();
