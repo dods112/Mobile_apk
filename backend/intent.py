@@ -12,6 +12,8 @@ GENERIC_CENTER_WORDS = {
 }
 
 CLARIFY = {
+    "ask_name": {"en": "Sure. What is the name of the medicine? For example: Bioflu, Lagundi, or Paracetamol.", "ceb": "Sige. Unsa ang ngalan sa tambal? Pananglitan: Bioflu, Lagundi, o Paracetamol."},
+    "not_found": {"en": "I do not have that medicine in the list. Try the name on its label, or ask for medicines for a symptom such as cough or fever.", "ceb": "Wala nako kini nga tambal sa lista. Sulayi ang ngalan sa label, o pangutana ang tambal para sa sintomas sama sa ubo o hilanat."},
     "medicine_choice": {
         "en": "Are you looking for a specific medicine, or do you want to see the medicines listed as available here?",
         "ceb": "Gusto ba nimo ang espesipikong tambal, o ang lista sa tambal nga available dinhi?",

@@ -145,7 +145,19 @@ STOCK_RE = re.compile(r"\b(available|avail|stock|naa|wala|nahutdan|bukas|pila|ma
 def _is_info(clean):
     return bool(INFO_RE.search(clean)) and not STOCK_RE.search(clean)
 
+def _name_reply(text, center_id):
+    # Used right after the bot asked for a medicine name
+    clean = norm(text)
+    if re.search(r"\b(looking|specific|medicine|medicines|tambal|gamot|im|i|am|for|want|need|gusto|kinahanglan|hanap)\b", clean) and len(clean.split()) <= 6:
+        return {"intent": "clarification", "item": None, "center": center_id, "center_explicit": None, "clarify_key": "ask_name", "category": None}
+    item, category = _find_item(clean, _items())
+    if item:
+        return {"intent": "medicine_availability", "item": item, "center": center_id, "center_explicit": None, "clarify_key": None, "category": category}
+    return {"intent": "clarification", "item": None, "center": center_id, "center_explicit": None, "clarify_key": "not_found", "category": None}
+
 def _detect(text, center_id, ctx):
+    if ctx.get("pending") == "ask_name":
+        return _name_reply(text, center_id)
     if ctx.get("pending"):
         return None
     clean = norm(text)
@@ -177,6 +189,8 @@ def _detect(text, center_id, ctx):
         return {"intent": "medicine_info", "item": item, "center": explicit or center_id,
                 "center_explicit": explicit, "clarify_key": None, "category": category}
     clarify = None
+    if re.search(r"\b(available|avail|stock|meron|naa|have)\b", clean) and any(len(w) >= 8 and w not in STOP for w in clean.split()) and not item:
+        return {"intent": "clarification", "item": None, "center": center_id, "center_explicit": None, "clarify_key": "not_found", "category": None}
     if item:
         if best >= 0.5 and best_intent in ("medicine_availability", "find_medicine_location"):
             intent = best_intent
@@ -195,6 +209,8 @@ def _detect(text, center_id, ctx):
     elif location:
         intent = "find_medicine_location"
         clarify = "purchase_or_center"
+    elif re.search(r"\b(specific|looking|hanap|gusto|kinahanglan)\b", clean):
+        return {"intent": "clarification", "item": None, "center": center_id, "center_explicit": None, "clarify_key": "ask_name", "category": None}
     elif raw & MED_WORDS:
         intent = "clarification"
         clarify = "medicine_choice"

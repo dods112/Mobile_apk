@@ -538,3 +538,9 @@ body.page-body[data-active="medicines"] { background: #E7F7F3; }
 .sym-name { font-size: 0.92rem; font-weight: 700; color: #253442; }
 .sym-desc { font-size: 0.84rem; color: #4A5968; line-height: 1.45; }
 .sym-safety { font-size: 0.8rem; color: #778394; line-height: 1.45; border-top: 1px solid #DCECE8; padding-top: 8px; }
+
+/* Tan-aw: status bar offset. Keeps the header below the Android status bar in the APK. */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .top, header, .chat-header, .topbar { padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important; }
+}
+html, body { padding-top: env(safe-area-inset-top, 0px); }
