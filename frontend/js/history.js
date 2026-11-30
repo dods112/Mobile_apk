@@ -50,6 +50,9 @@
   }
 
   function addMsg(convId, sender, text) {
+    var s = String(text == null ? "" : text).trim();
+    if (sender !== "user" && (s.charAt(0) === "{" || s.indexOf('"result"') !== -1)) s = "Health center answer";
+    text = s;
     return api("/conversations/" + convId + "/messages", {
       method: "POST",
       body: { sender: sender, message: text },

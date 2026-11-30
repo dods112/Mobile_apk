@@ -163,6 +163,8 @@ def _detect(text, center_id, ctx):
     clean = norm(text)
     w = words(clean)
     raw = set(clean.split())
+    if re.search(r"\b(specific|looking)\b", clean) and not _find_item(clean, _items())[0]:
+        return {"intent": "clarification", "item": None, "center": center_id, "center_explicit": None, "clarify_key": "ask_name", "category": None}
     if not w:
         return None
 

@@ -61,3 +61,21 @@ def llm_reply(message, lang, center_id, user_key):
     if not text or not _names_ok(text, [p["name"] for p in products]):
         return None
     return text
+
+def humanize(message, lang, cid, key, reply):
+    # The model rewrites on-topic replies in natural wording, using only the facts the rules produced.
+    if not isinstance(reply, dict) or not available():
+        return reply
+    if "availability" in reply:
+        facts = reply
+    elif reply.get("result") == "text" and reply.get("message") and "?" not in reply["message"]:
+        facts = reply["message"]
+    else:
+        return reply
+    if not _allowed(key):
+        return reply
+    products = _center_facts(cid)
+    text = write_reply(message, {"reply_facts": facts, "products": products}, lang)
+    if not text or not _names_ok(text, [p["name"] for p in products]):
+        return reply
+    return {"result": "text", "message": text}

@@ -13,6 +13,7 @@ from intent import detect_intent, CLARIFY
 from answers import bank_detect
 from lang import detect as detect_lang
 from symptoms import symptom_reply
+from fallback import humanize
 from fallback import llm_reply
 from context import ensure_context_table, user_key, load_context, save_context
 from llm_guard import check as scope_check
@@ -405,6 +406,7 @@ def chat(
     item = d["item"]
 
     reply = _route_chat(intent, cid, item, d.get("clarify_key"), lang, user_lat, user_lng)
+    reply = humanize(message, lang, cid, key, reply)
     if reply.get("result") in ("text", "unknown", "symptom", "list", "info") or "message" in reply or "item" in reply:
         text = llm_reply(message, lang, cid, key)
         if text:
