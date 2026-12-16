@@ -37,15 +37,24 @@ async function getJson(url, headers = {}) {
   return res.json();
 }
 
+function visitorId() {
+  let id = null;
+  try { id = localStorage.getItem("tanaw_visitor"); } catch (e) {}
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+    try { localStorage.setItem("tanaw_visitor", id); } catch (e) {}
+  }
+  return id;
+}
+
 async function sendMessage(message, center = 1, loc = null) {
   const params = new URLSearchParams({ message, center: String(center), lang: currentLang });
   if (loc) {
     params.set("lat", String(loc.lat));
     params.set("lng", String(loc.lng));
   }
-  return getJson(`${API_BASE}/api/chat?${params.toString()}`);
+  return getJson(`${API_BASE}/api/chat?${params.toString()}`, { "X-Anon-Id": visitorId(), ...authHeaders() });
 }
-
 async function getItems(center = 1) {
   return getJson(`${API_BASE}/api/items?center=${center}`);
 }

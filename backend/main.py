@@ -384,6 +384,7 @@ def chat(
     lat: Optional[float] = Query(None),
     lng: Optional[float] = Query(None),
     x_auth_token: Optional[str] = Header(None),
+    x_anon_id: Optional[str] = Header(None),
 ):
     lang = normalize_lang(detect_lang(message, lang))
     sym = symptom_reply(message, lang, center)
@@ -398,7 +399,7 @@ def chat(
     user_lat = lat if lat is not None else TANDAG_CENTER[0]
     user_lng = lng if lng is not None else TANDAG_CENTER[1]
 
-    key = user_key(x_auth_token)
+    key = user_key(x_auth_token, x_anon_id)
     ctx = load_context(key)
     d = bank_detect(message, center, ctx) or detect_intent(message, center, ctx)
     intent = d["intent"]
