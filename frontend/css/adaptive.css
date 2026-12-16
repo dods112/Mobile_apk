@@ -544,3 +544,20 @@ body.page-body[data-active="medicines"] { background: #E7F7F3; }
   .top, header, .chat-header, .topbar { padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important; }
 }
 html, body { padding-top: env(safe-area-inset-top, 0px); }
+
+/* Tan-aw: UI polish v1. Safe areas, typing dots, bubble entrance, composer. */
+body { padding-top: env(safe-area-inset-top, 0px); }
+@supports (padding-top: env(safe-area-inset-top)) {
+  header, .chat-header, .topbar { padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important; }
+}
+.bubble, .msg-bubble { animation: tanaw-in .25s ease-out both; }
+@keyframes tanaw-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tp-dots { display: inline-flex; gap: 4px; align-items: center; padding: 4px 0; }
+.tp-dots span { width: 7px; height: 7px; border-radius: 50%; background: #0B9485; animation: tanaw-dot 1.2s infinite ease-in-out; }
+.tp-dots span:nth-child(2) { animation-delay: .15s; }
+.tp-dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes tanaw-dot { 0%,80%,100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+textarea.composer-input { resize: none; max-height: 120px; line-height: 1.4; overflow-y: auto; }
+.composer-send:disabled { opacity: .5; cursor: not-allowed; }
+.copy-btn, .retry-btn { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #0B9485; background: #fff; color: #08796D; font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; }
+.copy-btn:active, .retry-btn:active { background: #E3F5F0; }

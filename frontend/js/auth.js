@@ -40,7 +40,7 @@ function getAuth() {
 // Chat data stored on the device is not per user, so it is cleared when the account changes.
 const DEVICE_USER_KEYS = [
   "tanaw_history", "tanaw_conv_id", "tanaw_saved_centers",
-  "tanaw_follows", "tanaw_notifs"
+  "tanaw_follows", "tanaw_notifs", "tanaw_visitor", "tanaw_last_item"
 ];
 
 function clearDeviceUserData() {
