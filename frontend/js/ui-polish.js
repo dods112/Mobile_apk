@@ -43,10 +43,11 @@
   // Add copy and retry buttons to each new bot reply
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
+      if (m.target && m.target.querySelector && m.target.querySelector(".typing")) return;
       m.addedNodes.forEach(function (n) {
         if (!(n instanceof HTMLElement) || !n.classList.contains("bot")) return;
         var bubble = n.querySelector(".bubble");
-        if (!bubble || bubble.querySelector(".copy-btn")) return;
+        if (!bubble || bubble.querySelector(".copy-btn") || bubble.querySelector(".typing")) return;
         var bar = document.createElement("div");
         bar.style.cssText = "display:flex;gap:6px;margin-top:6px";
         bar.innerHTML = '<button type="button" class="copy-btn">Copy</button>';
