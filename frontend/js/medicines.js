@@ -89,6 +89,13 @@
     return "Available at " + g.available + " of " + g.total + " center" + (g.total === 1 ? "" : "s");
   }
 
+  function badgeHtml(g) {
+    var low = g.rows.some(function (r) { return r.status_key === "low_stock"; });
+    var cls = g.available === 0 ? "out" : (g.available < g.total || low ? "low" : "ok");
+    var text = g.available === 0 ? "Not available" : g.available + " of " + g.total + " centers" + (low ? " · low stock" : "");
+    return '<span class="md-pill md-badge md-' + cls + '">' + esc(text) + "</span>";
+  }
+
   function rowHtml(r) {
     var s = st(r.status_key);
     var phone = r.contact
@@ -116,8 +123,8 @@
       '<button type="button" class="md-card-head" data-toggle="' + esc(g.name) + '" aria-expanded="' + open + '">' +
         '<span class="md-cat md-cat-' + (g.category === "vaccine" ? "v" : "m") + '">' + icon + "</span>" +
         '<span class="md-head-text"><span class="md-name">' + esc(g.name) + "</span>" +
-        '<span class="md-sub">' + esc(label) + " · " + esc(summaryLine(g)) + "</span></span>" +
-        '<span class="md-chev">' + (open ? "&#8963;" : "&#8964;") + "</span>" +
+        '<span class="md-sub">' + esc(label) + "</span>" + badgeHtml(g) + "</span>" +
+        '<span class="md-chev">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' + "</span>" +
       "</button>" +
       (open ? '<div class="md-centers">' + g.rows.map(rowHtml).join("") + "</div>" : "") +
     "</article>";

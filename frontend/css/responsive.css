@@ -898,3 +898,10 @@ body {
     margin: 4px 0 6px 12px !important;
   }
 }
+/* bot reply cards */
+.bot-line { margin: 2px 0; }
+.bot-card { margin-top: 8px; padding: 10px 12px; border: 1px solid rgba(15,118,110,.25); border-radius: 12px; background: rgba(15,118,110,.07); }
+.bot-card-name { font-weight: 700; line-height: 1.3; }
+.bot-card-status { margin-top: 4px; font-weight: 600; }
+.bot-card-date { font-size: .85em; opacity: .75; }
+.bot-card-warn { margin-top: 4px; font-size: .85em; color: #b45309; }

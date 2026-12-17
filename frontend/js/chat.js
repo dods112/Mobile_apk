@@ -215,12 +215,19 @@ function botRow(html, time, wide = false) {
 }
 
 function highlightCenters(text) {
-  let html = esc(text);
-  KNOWN_CENTERS.forEach(name => {
-    const safe = esc(name);
-    html = html.split(safe).join(`<strong class="center-name">${safe}</strong>`);
-  });
-  return html;
+  const row = /^(.+?(?:Center|Clinic)): (.+?)\. ?(?:(Last confirmed|Ni-confirm): (.+?))?\.?$/;
+  return String(text || "").split("\n").map(line => {
+    const m = line.trim().match(row);
+    if (!m) return line.trim() ? `<div class="bot-line">${esc(line)}</div>` : "";
+    let date = m[4] || "";
+    const warn = date.match(/\s*\((outdated, call first|karaan na, tawag una)\)/);
+    if (warn) date = date.replace(warn[0], "");
+    return `<div class="bot-card"><div class="bot-card-name">${esc(m[1])}</div>`
+      + `<div class="bot-card-status">${esc(m[2])}</div>`
+      + (date ? `<div class="bot-card-date">${esc(m[3])}: ${esc(date)}</div>` : "")
+      + (warn ? `<div class="bot-card-warn">${esc(warn[1])}</div>` : "")
+      + `</div>`;
+  }).join("");
 }
 
 // Tan-aw: mobile UI polish v1

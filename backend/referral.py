@@ -89,6 +89,7 @@ def build_referral(item_name: str, item_id: int, from_center_id: int, lang: str 
 
         best = None
         best_distance = None
+        stale_hits = []
 
         for c in candidates:
             status = conn.execute(
@@ -111,6 +112,7 @@ def build_referral(item_name: str, item_id: int, from_center_id: int, lang: str 
                 config["aging_max_hours"],
             )
             if f["state"] == "stale":
+                stale_hits.append(c)
                 continue
 
             if origin and origin["latitude"] is not None and c["latitude"] is not None:
@@ -122,6 +124,14 @@ def build_referral(item_name: str, item_id: int, from_center_id: int, lang: str 
 
             if best is None or distance < best_distance:
                 best, best_distance = c, distance
+
+        if best is None and stale_hits:
+            names = ", ".join(f"{c['name']} ({c['contact_number'] or 'no number recorded'})" for c in stale_hits)
+            if lang == "ceb":
+                note = f"Wala kini dinhi. Nakalista kini sa {names}, apan karaan na ang rekord. Tawag una."
+            else:
+                note = f"This item is out of stock here. It was listed at {names}, but that record is outdated. Please call first."
+            return {"found": False, "note": note}
 
         if best is None:
             return {"found": False, "note": _text(lang, "none")}

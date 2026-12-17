@@ -66,11 +66,37 @@ TOPICS_REPLY = {
     "en": "Sure. You can ask me about medicine availability, what a medicine is for, symptoms, health center hours, services, or the nearest center. Which one?",
     "ceb": "Sige. Makapangutana ka bahin sa availability sa tambal, unsa ang gamit sa tambal, sintomas, oras sa health center, serbisyo, o pinakaduol nga center. Asa nimo gusto magsugod?",
 }
+
+DOSAGE_RE = re.compile(
+    r"\b(how many mg|how much mg|pila ka mg|ilang mg|mg ang|dosage|dose|dosis|pila ka tablet|ilang tablet|"
+    r"pila ka piraso|unsa nga dosage|unsaon pag-inom|unsaon paginom|how to take|how many tablets|"
+    r"how much should|how much paracetamol should|pila ang imnon|pila ka beses|how often|"
+    r"ihatag sa bata|para sa bata.*mg|for a \d+.?year|\d+.?year.?old|\d+ year old|kg\b|"
+    r"ilang beses|safe ba.*pregnan|buntis.*tambal|pregnan\w*|prescri\w*|reseta)\b",
+    re.IGNORECASE,
+)
+REFUSE_DOSAGE = {
+    "en": "I can help you check medicine availability, but I cannot provide medication dosages or treatment instructions. Please consult a qualified healthcare professional or your nearest health center for safe guidance.",
+    "ceb": "Makatabang ko sa pag-check sa availability sa tambal, pero dili ko makahatag og dosage o instruksyon sa pagtambal. Palihug pangutana sa usa ka kwalipikado nga healthcare professional o sa pinakaduol nga health center.",
+}
+
+
+SCHEDULE_RE = re.compile(r"\b(schedule|iskedyul|kanus-a ang sunod|next (bcg|vaccine|dose)|sunod nga bakuna|when is the next)\b", re.IGNORECASE)
+REFUSE_SCHEDULE = {
+    "en": "Vaccination schedules are not recorded in our system yet. I can show you whether the vaccine is available, but please call the health center for the next schedule.",
+    "ceb": "Wala pa natala sa sistema ang iskedyul sa bakuna. Makatabang ko sa availability sa bakuna, pero palihug tawag sa health center para sa sunod nga iskedyul.",
+}
+
+
 def check(message, lang="en"):
     """Returns None to let the message through, a refusal, or an identity reply prefixed with __identity__."""
     text = (message or "").strip()
+    if SCHEDULE_RE.search(text):
+        return "__identity__" + REFUSE_SCHEDULE["ceb" if lang == "ceb" else "en"]
+    if DOSAGE_RE.search(text):
+        return REFUSE_DOSAGE["ceb" if lang == "ceb" else "en"]
     ceb = lang == "ceb"
-    if GREETING.search(text):
+    if GREETING.search(text) and not re.search(r"\b(meds?|medicines?|medicine|tambal|gamot|available|avail|stock|naa|bakuna|vaccines?|services?|serbisyo|hours|oras|open|bukas|center|doctor|doktor)\b", text, re.IGNORECASE):
         return "__identity__" + GREET_REPLY["ceb" if ceb else "en"]
     if YES_RE.search(text) and len(text.split()) <= 3:
         return "__identity__" + TOPICS_REPLY["ceb" if ceb else "en"]

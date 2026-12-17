@@ -387,10 +387,16 @@ def chat(
     x_anon_id: Optional[str] = Header(None),
 ):
     lang = normalize_lang(detect_lang(message, lang))
+    from llm_guard import DOSAGE_RE, REFUSE_DOSAGE
+    if DOSAGE_RE.search(message or ""):
+        return {"result": "text", "message": REFUSE_DOSAGE["ceb" if lang == "ceb" else "en"]}
     sym = symptom_reply(message, lang, center)
     if sym:
         return sym
-    refusal = scope_check(message, lang)
+    ctx_now = load_context(user_key(x_auth_token, x_anon_id))
+    from followup import followup_reply
+    is_followup = ctx_now.get("last_item") and followup_reply(message, lang, ctx_now, center)
+    refusal = None if is_followup else scope_check(message, lang)
     if refusal and refusal.startswith("__identity__"):
         return {"result": "text", "message": refusal[len("__identity__"):]}
     if refusal:
@@ -401,6 +407,14 @@ def chat(
 
     key = user_key(x_auth_token, x_anon_id)
     ctx = load_context(key)
+    from followup import followup_reply
+    fr = followup_reply(message, lang, ctx, center)
+    if fr:
+        new_center = fr.pop("_center", None)
+        if new_center:
+            save_context(key, last_item=ctx.get("last_item"), last_center=new_center,
+                         last_intent=ctx.get("last_intent"))
+        return fr
     d = bank_detect(message, center, ctx) or detect_intent(message, center, ctx)
     intent = d["intent"]
     cid = d["center"]
@@ -416,7 +430,7 @@ def chat(
     save_context(
         key,
         last_item=item or ctx.get("last_item"),
-        last_center=d["center_explicit"] or ctx.get("last_center"),
+        last_center=cid,
         last_intent=intent,
         pending=d.get("clarify_key"),
     )

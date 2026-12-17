@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0D6E63">
   <title>Register - Capsule AI</title>
   <link rel="stylesheet" href="css/auth.css?v=115">
-  <link rel="stylesheet" href="css/adaptive.css?v=147">
+  <link rel="stylesheet" href="css/adaptive.css?v=156">
   <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
@@ -63,6 +63,7 @@
         </div>
       </div>
 
+      <label class="agree"><input type="checkbox" id="agree"><span>I agree to the <button type="button" class="agree-link" onclick="document.getElementById('terms').showModal()">Terms and Privacy Notice</button></span></label>
       <div class="auth-error" id="error" role="alert"></div>
       <button id="submit" class="auth-btn" type="submit">Register</button>
     </form>
@@ -85,6 +86,16 @@
     </div>
     <p class="auth-foot">Staff accounts are created by the health center administrator.</p>
   </main>
+
+  <dialog id="terms" class="terms">
+    <h2>Terms and Privacy Notice</h2>
+    <p><b>Not medical advice.</b> Capsule AI does not diagnose, prescribe, or give dosages. Ask a health professional.</p>
+    <p><b>Availability.</b> Stock information comes from health center staff and may be outdated. It is not a reservation, so call first.</p>
+    <p><b>What we store.</b> Your account, chat history, saved centers, and followed medicines, so the app can work. The app does not keep medical records.</p>
+    <p><b>Your part.</b> Keep your password private and do not type sensitive health details into the chat.</p>
+    <button type="button" class="auth-btn" onclick="document.getElementById('agree').checked=true;document.getElementById('terms').close()">I agree</button>
+    <button type="button" class="terms-close" onclick="document.getElementById('terms').close()">Close</button>
+  </dialog>
 
   <script src="js/api.js?v=146"></script>
   <script src="js/auth.js?v=114"></script>
@@ -130,6 +141,7 @@
       if (!username) return showError("Enter a username.");
       if (password.length < 6) return showError("Password must be at least 6 characters.");
       if (password !== confirm) return showError("The two passwords do not match.");
+      if (!document.getElementById("agree").checked) return showError("Please agree to the Terms and Privacy Notice.");
 
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="spinner"></span>Creating account...';

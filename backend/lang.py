@@ -1,7 +1,7 @@
 import re
 
 BISAYA = re.compile(
-    r"\b(unsa|unsay|nang|naa|naay|asa|ba|ko|mo|imo|nimo|nako|dili|wala|diha|dinhi|karon|ron|"
+    r"\b(kanus|nalang|laing|moadto|makapalit|presyo|unsa|unsay|nang|naa|naay|asa|ba|ko|mo|imo|nimo|nako|dili|wala|diha|dinhi|karon|ron|"
     r"para|sa|og|ug|kini|kana|ngano|kinsa|kaila|gamit|tambal|bakuna|pila|ilang|bukas|sirado|"
     r"pinakaduol|tabang|salamat|kumusta|maayong|mana|kuha|palit|makuha|tan|awon|kasabot|ngadto|"
     r"abli|sarado|ako|ikaw|siya|kita|kamo|sila|kaayo|lang|pa|na|ni|ng|oy|mao|usa|duha|tanan)\b",

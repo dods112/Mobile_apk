@@ -155,6 +155,10 @@ def _name_reply(text, center_id):
         return {"intent": "medicine_availability", "item": item, "center": center_id, "center_explicit": None, "clarify_key": None, "category": category}
     return {"intent": "clarification", "item": None, "center": center_id, "center_explicit": None, "clarify_key": "not_found", "category": None}
 
+def explicit_center(clean):
+    return _find_center(clean) is not None
+
+
 def _detect(text, center_id, ctx):
     if ctx.get("pending") == "ask_name":
         return _name_reply(text, center_id)
@@ -170,6 +174,9 @@ def _detect(text, center_id, ctx):
 
     items = _items()
     item, category = _find_item(clean, items)
+    # general list request
+    if re.search(r"\b(meds?|medicines?|tambal|gamot)\b", clean) and re.search(r"\b(available|avail|naa|stock|list|lista|unsa|unsay|what|which|show)\b", clean) and not _find_item(clean, _items())[0] and not explicit_center(clean):
+        return {"intent": "medicine_search", "item": None, "center": center_id, "center_explicit": None, "clarify_key": None, "category": None}
     explicit = _find_center(clean)
 
     bank = _all_bank()
@@ -191,6 +198,8 @@ def _detect(text, center_id, ctx):
         return {"intent": "medicine_info", "item": item, "center": explicit or center_id,
                 "center_explicit": explicit, "clarify_key": None, "category": category}
     clarify = None
+    if re.search(r"\b(meds?|medicines?|tambal|gamot|list|lista|available|naa|stock)\b", clean) and not item and not re.search(r"\b(for|sa|ang)\b", clean) and "meds" in clean.split():
+        return {"intent": "medicine_search", "item": None, "center": center_id, "center_explicit": None, "clarify_key": None, "category": None}
     if re.search(r"\b(available|avail|stock|meron|naa|have)\b", clean) and any(len(w) >= 8 and w not in STOP for w in clean.split()) and not item:
         return {"intent": "clarification", "item": None, "center": center_id, "center_explicit": None, "clarify_key": "not_found", "category": None}
     if item:
@@ -240,3 +249,11 @@ def bank_detect(text, center_id=1, ctx=None):
         return _detect(text, center_id, ctx or {})
     except Exception:
         return None
+
+# Expanded examples (bank_extra.py). Merged into BANK once at load.
+try:
+    from bank_extra import EXTRA as _EXTRA
+    for _k, _v in _EXTRA.items():
+        BANK[_k] = BANK.get(_k, []) + _v
+except ImportError:
+    pass
