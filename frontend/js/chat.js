@@ -1453,3 +1453,20 @@ formatReply = function (data) {
 
 // Tan-aw: boot. Runs after all overrides so the restore path is used.
 renderAll();
+// Tan-aw: location result. Renders the structured location reply as a card with Directions and Call.
+(function () {
+  var _fmtLoc = formatReply;
+  formatReply = function (data) {
+    if (data && data.result === "location") {
+      var digits = String(data.phone || "").split("/")[0].replace(/[^\d+]/g, "");
+      return '<div class="loc-card"><div class="loc-name">' + esc(data.name) + '</div>' +
+        '<div class="loc-addr">' + esc(data.address) + '</div>' +
+        '<div class="loc-actions">' +
+        '<a class="loc-btn solid" target="_blank" rel="noopener" href="' + esc(data.maps) + '">Directions</a>' +
+        (digits ? '<a class="loc-btn" href="tel:' + esc(digits) + '">Call</a>' : "") +
+        "</div></div>";
+    }
+    return _fmtLoc(data);
+  };
+})();
+// Tan-aw: end location result

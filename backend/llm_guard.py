@@ -10,7 +10,7 @@ ON_TOPIC = re.compile(
     re.IGNORECASE,
 )
 MEDICAL = re.compile(
-    r"\b(dosage|dose|ilang mg|pila ka mg|how many tablet|diagnos\w*|unsa ang sakit|what disease|"
+    r"\b(what should i take|what do i take|unsa angay tumaron|dosage|dose|ilang mg|pila ka mg|how many tablet|diagnos\w*|unsa ang sakit|what disease|"
     r"prescri\w*|reseta|buntis|pregnant|makadaot|side effect|allergy|allergic)\b",
     re.IGNORECASE,
 )

@@ -1,4 +1,4 @@
-﻿import re
+import re
 from database import get_connection
 from answers import _items, _find_item, _find_center, norm
 import followup as fu
@@ -31,7 +31,7 @@ def _location(cid, ceb):
         head = f"{c['name']}\n{c['address']}\nTawag: {c['contact_number']}\nDirections: {link}"
     else:
         head = f"{c['name']}\n{c['address']}\nCall: {c['contact_number']}\nDirections: {link}"
-    return {"result": "text", "message": head}
+    return {"result": "location", "name": c["name"], "address": c["address"], "phone": c["contact_number"], "maps": link}
 
 def status_reply(message, lang, ctx, center):
     clean = norm(message)
