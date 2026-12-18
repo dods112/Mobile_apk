@@ -1,3 +1,4 @@
+import re
 import os
 import hashlib
 from datetime import datetime, timezone, timedelta
@@ -394,7 +395,9 @@ def chat(
     from llm_guard import DOSAGE_RE, REFUSE_DOSAGE
     if DOSAGE_RE.search(message or ""):
         return {"result": "text", "message": REFUSE_DOSAGE["ceb" if lang == "ceb" else "en"]}
-    sym = symptom_reply(message, lang, center)
+    from answers import _items as _it, _find_item as _fi, norm as _nm
+    _has_product = bool(_fi(_nm(message or ''), _it())[0])
+    sym = None if _has_product else symptom_reply(message, lang, center)
     if sym:
         names = [i.get('name') for i in sym.get('items', []) if i.get('name')]
         if names:
@@ -414,6 +417,15 @@ def chat(
 
     key = user_key(x_auth_token, x_anon_id)
     ctx = load_context(key)
+    from answers import _items, _find_item, norm as _norm
+    _named, _ = _find_item(_norm(message or ''), _items())
+    if _named:
+        ctx['last_item'] = _named
+    if re.search(r"\b(where|can|saan|asa)\b.*\b(get|buy|kuha|makuha|palit|that|it|this|those)\b", message or '', re.I) and ctx.get('last_item'):
+        from followup import _rows, _line
+        rows = [r for r in _rows(ctx['last_item']) if r['status'] in ('in_stock', 'low_stock')]
+        body = (ctx['last_item'] + ' is listed at:\n' + '\n'.join(_line(r, lang == 'ceb') for r in rows)) if rows else ('No center currently has a record of ' + ctx['last_item'] + '. Please call your health center.')
+        return {'result': 'text', 'message': body}
     from status import status_reply
     sr = status_reply(message, lang, ctx, center)
     if sr:
