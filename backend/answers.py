@@ -160,6 +160,9 @@ def explicit_center(clean):
 
 
 def _detect(text, center_id, ctx):
+    # ask_name_bare: a bare 'specific medicine' or 'medicine' after the list question asks for the name
+    if re.search(r"^\s*(yeah |yes |oo |sige )?(im |i am )?(looking for )?(a )?specific( medicine)?\s*[?.!]*$", text.strip(), re.IGNORECASE) or re.search(r"^\s*(a )?specific (medicine|tambal)\s*[?.!]*$", text.strip(), re.IGNORECASE):
+        return {"intent": "clarification", "item": None, "center": center_id, "center_explicit": None, "clarify_key": "ask_name", "category": None}
     if ctx.get("pending") == "ask_name":
         return _name_reply(text, center_id)
     if ctx.get("pending"):

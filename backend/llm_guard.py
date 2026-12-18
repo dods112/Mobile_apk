@@ -88,14 +88,26 @@ REFUSE_SCHEDULE = {
 }
 
 
+RUDE_RE = re.compile(r"\b(stupid|dumb|idiot|useless|bobo|buang|ulol|hayop|tanga|yawa)\b|you are (so )?(dumb|stupid|useless)|yo are (so )?dumb", re.IGNORECASE)
+RUDE_REPLY = {
+    "en": "Sorry about that. I am still learning. Tell me what you need: medicine, vaccines, hours, or the nearest center.",
+    "ceb": "Pasensya. Nagkat-on pa ko. Sultihi ko unsa ang imong kinahanglan: tambal, bakuna, oras, o pinakaduol nga center.",
+}
+
+
 def check(message, lang="en"):
     """Returns None to let the message through, a refusal, or an identity reply prefixed with __identity__."""
     text = (message or "").strip()
     if SCHEDULE_RE.search(text):
         return "__identity__" + REFUSE_SCHEDULE["ceb" if lang == "ceb" else "en"]
+    ceb = lang == "ceb"
+    if RUDE_RE.search(text):
+        return "__identity__" + RUDE_REPLY["ceb" if ceb else "en"]
     if DOSAGE_RE.search(text):
         return REFUSE_DOSAGE["ceb" if lang == "ceb" else "en"]
     ceb = lang == "ceb"
+    if re.search(r"^\s*(i want|i need|want|need|gusto|kinahanglan)?\s*(meds|med|medicine|medicines|tambal|gamot)\s*[?.!]*$", text, re.IGNORECASE):
+        return None
     if GREETING.search(text) and not re.search(r"\b(meds?|medicines?|medicine|tambal|gamot|available|avail|stock|naa|bakuna|vaccines?|services?|serbisyo|hours|oras|open|bukas|center|doctor|doktor)\b", text, re.IGNORECASE):
         return "__identity__" + GREET_REPLY["ceb" if ceb else "en"]
     if YES_RE.search(text) and len(text.split()) <= 3:
