@@ -46,6 +46,10 @@ def status_reply(message, lang, ctx, center):
             if r:
                 return r
         rows = fu._rows(item)
+        home = named or 1
+        here = [r for r in rows if r["center_id"] == home]
+        if here and here[0]["status"] not in ("in_stock", "low_stock") and not BOTH_RE.search(clean):
+            return None
         if named and not BOTH_RE.search(clean):
             rows = [r for r in rows if r["center_id"] == named]
         if not rows:
