@@ -148,6 +148,8 @@ def _is_info(clean):
 def _name_reply(text, center_id):
     # Used right after the bot asked for a medicine name
     clean = norm(text)
+    if re.search(r"\b(list|lista|meds?|medicines?|all|tanan|available|unsa|what|which|show)\b", clean):
+        return None
     if re.search(r"\b(looking|specific|medicine|medicines|tambal|gamot|im|i|am|for|want|need|gusto|kinahanglan|hanap)\b", clean) and len(clean.split()) <= 6:
         return {"intent": "clarification", "item": None, "center": center_id, "center_explicit": None, "clarify_key": "ask_name", "category": None}
     item, category = _find_item(clean, _items())
