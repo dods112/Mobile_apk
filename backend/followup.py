@@ -3,7 +3,7 @@ from datetime import datetime, timezone, timedelta
 from database import get_connection
 
 OTHER_RE = re.compile(r"\b(other center|another center|other health center|other one|laing (center|health center|sentro)|lain nga center|ibang center|ubang center|pikas nga (center|health center)|sa laing center)\b", re.I)
-WHERE_RE = re.compile(r"\b(asa ko pwede moadto|asa ko makapalit|asa ko makakuha|where can i go|where should i go|which center should i visit)\b", re.I)
+WHERE_RE = re.compile(r"\b(where (can|could|do|should) i (get|buy|find|go)|where (to get|can i get)|which (health )?center|what center|asa ko (makakuha|makapalit|pwede moadto)|asa ko pwede moadto|where can i go|asa nga center|asa ang naay)\b", re.I)
 PRICE_RE = re.compile(r"\b(how much|presyo|magkano|price|bayad|cost)\b", re.I)
 QTY_RE = re.compile(r"\b(how many|pila|pila nalang|pila ka|pcs|piraso|pieces|kabuok|ilan)\b", re.I)
 TIME_RE = re.compile(r"\b(when was it updated|when updated|last updated|kanus-a|gi-update|last confirmed|unsa ka adlaw)\b", re.I)
