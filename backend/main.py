@@ -414,6 +414,12 @@ def chat(
 
     key = user_key(x_auth_token, x_anon_id)
     ctx = load_context(key)
+    from status import status_reply
+    sr = status_reply(message, lang, ctx, center)
+    if sr:
+        si = sr.pop('_item', None)
+        save_context(key, last_item=si or ctx.get('last_item'), last_center=ctx.get('last_center'), last_intent='status', pending=None)
+        return sr
     from followup import followup_reply
     fr = followup_reply(message, lang, ctx, center)
     if fr:

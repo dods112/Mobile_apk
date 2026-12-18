@@ -95,6 +95,9 @@ RUDE_REPLY = {
 }
 
 
+EXTRA_ON = re.compile(r"\b(location|lokasyon|address|directions?|status|both|dalawa|losartan|map|where is|nasaan)\b", re.IGNORECASE)
+
+
 def check(message, lang="en"):
     """Returns None to let the message through, a refusal, or an identity reply prefixed with __identity__."""
     text = (message or "").strip()
@@ -118,7 +121,7 @@ def check(message, lang="en"):
         return None
     if MEDICAL.search(text):
         return REFUSE_MEDICAL["ceb" if ceb else "en"]
-    if ON_TOPIC.search(text):
+    if ON_TOPIC.search(text) or EXTRA_ON.search(text):
         return None
     lowered = set(re.findall(r"[a-z0-9]+", text.lower()))
     if lowered & _item_words():
