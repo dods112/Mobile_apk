@@ -88,6 +88,10 @@ def verify_staff_pin(x_staff_pin: str = Header(None), x_auth_token: str = Header
     check_staff_access(x_auth_token, x_staff_pin)
 
 
+def key_for_sym(tok, anon):
+    return user_key(tok, anon)
+
+
 app = FastAPI(title="Capsule AI")
 
 app.add_middleware(
@@ -392,6 +396,9 @@ def chat(
         return {"result": "text", "message": REFUSE_DOSAGE["ceb" if lang == "ceb" else "en"]}
     sym = symptom_reply(message, lang, center)
     if sym:
+        names = [i.get('name') for i in sym.get('items', []) if i.get('name')]
+        if names:
+            save_context(key_for_sym(x_auth_token, x_anon_id), last_item=names[0], last_center=center, last_intent='symptom', pending=None)
         return sym
     ctx_now = load_context(user_key(x_auth_token, x_anon_id))
     from followup import followup_reply
