@@ -644,3 +644,10 @@ body:has(.auth-card) { background: linear-gradient(160deg, #D9F3EE 0%, #F3FAF8 5
 .terms p { font-size: .86rem; line-height: 1.55; margin: 0 0 10px; }
 .terms .auth-btn { width: 100%; margin-top: 6px; }
 .terms-close { display: block; margin: 12px auto 0; }
+/* Tan-aw: location card */
+.loc-card{background:#fff;border:1px solid #DCECE8;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.loc-name{font-weight:700;color:#08796D;font-size:.95rem}
+.loc-addr{font-size:.82rem;color:#778394;line-height:1.4}
+.loc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.loc-btn{min-height:40px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid #08796D;color:#08796D;font-weight:600;font-size:.85rem;text-decoration:none}
+.loc-btn.solid{background:#08796D;color:#fff}
